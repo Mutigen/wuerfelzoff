@@ -1,5 +1,5 @@
 // Haelt alle Spieldateien auf dem Geraet vor, damit das Spiel ohne Internet laeuft.
-const CACHE = 'wuerfelzoff-c1207fceda44';
+const CACHE = 'wuerfelzoff-6bf096646889';
 const FILES = ["./","app.js","icons/apple-touch-icon.png","icons/icon-1024.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest","styles.css"];
 
 self.addEventListener('install', (e) => {
