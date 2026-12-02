@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Würfelzoff</title>
+<meta name="description" content="Würfelzoff – Würfel-Laufspiel für 2 bis 6 Personen an einem Gerät">
+<meta name="theme-color" content="#141230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Würfelzoff">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<section id="home" class="screen">
+  <div class="home-card">
+    <div class="logo" aria-hidden="true"><span>🎲</span></div>
+    <h1>Würfelzoff</h1>
+    <p class="sub">Das Würfel-Laufspiel für 2 bis 6 Personen an einem Gerät</p>
+    <button class="btn primary big" id="btnNew">Neues Spiel</button>
+    <button class="btn big" id="btnResume" hidden>Weiterspielen</button>
+    <button class="btn ghost" id="btnRules">Spielregeln</button>
+    <button class="btn ghost" id="btnInstall">Aufs iPad legen</button>
+    <p class="ver">Version 1.0 · läuft ohne Internet</p>
+  </div>
+</section>
+
+<section id="setup" class="screen" hidden>
+  <div class="sheet">
+    <header class="sheet-head">
+      <button class="icon-btn" id="setupBack" aria-label="Zurück">‹</button>
+      <h2>Neues Spiel</h2>
+      <span></span>
+    </header>
+    <div class="sheet-body">
+      <h3>Wer spielt mit?</h3>
+      <div class="stepper" id="countStepper"></div>
+      <div class="players" id="playerList"></div>
+      <h3>Nach welchen Regeln?</h3>
+      <div class="seg" id="presetSeg"></div>
+      <p class="preset-desc" id="presetDesc"></p>
+      <details id="ruleDetails">
+        <summary>Alle Regeln einzeln einstellen</summary>
+        <div id="ruleList" class="rule-list"></div>
+      </details>
+    </div>
+    <footer class="sheet-foot">
+      <button class="btn primary big" id="btnStart">Spiel starten</button>
+    </footer>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <button class="icon-btn hud-menu" id="btnMenu" aria-label="Menü">☰</button>
+  <button class="icon-btn hud-cam" id="btnCam" aria-label="Ansicht wechseln">🎥</button>
+  <div class="chips" id="chips"></div>
+  <div class="toasts" id="toasts"></div>
+  <div class="controls">
+    <div class="status" id="status"></div>
+    <div class="roll-row">
+      <div class="dock" id="dock"></div>
+      <button class="roll" id="rollBtn"><span class="roll-main">Würfeln</span><span class="roll-sub" id="rollSub"></span></button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<template id="tplRules">
+  <h2>Spielregeln</h2>
+  <p>Jede Person hat bis zu vier Figuren. Wer zuerst alle Figuren einmal um das Brett und ins Ziel bringt, gewinnt. Gezogen wird um die Augenzahl des Würfels, immer in Pfeilrichtung: Der Pfeil auf jedem Startfeld zeigt, wohin es geht. Wer auf einer fremden Figur landet, schlägt sie: Sie muss zurück in ihren Startbereich.</p>
+  <h3>Klassisch (deutsche Art)</h3>
+  <ul>
+    <li><b>Rauskommen:</b> nur mit einer 6. Die Figur kommt auf das eigene Startfeld. Wer eine 6 würfelt und noch Figuren im Startbereich hat, muss eine herausbringen.</li>
+    <li><b>Startfeld räumen:</b> Solange noch Figuren im Startbereich warten, muss die Figur auf dem Startfeld als Erste weiterziehen.</li>
+    <li><b>Nochmal würfeln:</b> nach jeder 6.</li>
+    <li><b>Drei Versuche:</b> Wer keine Figur bewegen kann, weil alle im Startbereich oder fest im Haus stehen, darf bis zu dreimal würfeln.</li>
+    <li><b>Schlagen:</b> Auf jedem Feld der Laufbahn, auch auf fremden Startfeldern. Eigene Figuren blockieren das Zielfeld.</li>
+    <li><b>Haus:</b> Vier Einzelplätze in der eigenen Gasse. Es zählt nur der genaue Wurf, und im Haus darf nicht übersprungen werden.</li>
+  </ul>
+  <h3>Spanisch (Parchís-Art)</h3>
+  <ul>
+    <li><b>Großes Brett:</b> 17 Felder je Arm, Zielgasse mit sieben Feldern und ein Ziel in der Mitte.</li>
+    <li><b>Rauskommen:</b> nur mit einer 5, und dann ist es Pflicht.</li>
+    <li><b>Sicherheitsfelder</b> (mit Stern, dazu alle Startfelder): Hier kann nicht geschlagen werden. Zwei Figuren verschiedener Farbe dürfen dort gemeinsam stehen.</li>
+    <li><b>Sperre:</b> Zwei eigene Figuren auf einem Feld bilden eine Sperre. Niemand kommt vorbei, auch die eigenen Figuren nicht. Auf einem Feld stehen höchstens zwei Figuren.</li>
+    <li><b>Die 6:</b> Nochmal würfeln. Sind alle eigenen Figuren draußen, zählt die 6 sieben Felder. Wer eine Sperre hat und eine 6 würfelt, muss die Sperre öffnen.</li>
+    <li><b>Dreimal 6:</b> Die zuletzt gezogene Figur muss zurück in den Startbereich (außer sie steht schon in der Zielgasse), und der Zug ist vorbei.</li>
+    <li><b>Schlagen bringt 20:</b> Wer schlägt, zieht mit einer beliebigen Figur 20 Felder weiter.</li>
+    <li><b>Ziel bringt 10:</b> Wer eine Figur ins Ziel bringt, zieht mit einer anderen Figur 10 Felder weiter. Ins Ziel geht es nur mit genauem Wurf.</li>
+    <li><b>Volles Startfeld:</b> Stehen auf dem eigenen Startfeld zwei Figuren und mindestens eine fremde, schlägt die herauskommende Figur die zuletzt angekommene fremde.</li>
+    <li>Bonuszüge, die niemand ausführen kann, verfallen.</li>
+  </ul>
+  <h3>Eigene Regeln</h3>
+  <p>Unter „Alle Regeln einzeln einstellen“ lässt sich jede Regel umschalten und beide Arten lassen sich mischen:</p>
+  <ul>
+    <li><b>Schlagzwang:</b> Wer schlagen kann, muss schlagen.</li>
+    <li><b>Pusten:</b> Wer schlagen könnte und es nicht tut, verliert die Figur, die hätte schlagen können.</li>
+    <li><b>Rauskommen</b> mit 6, mit 5, mit 1 oder 6, mit 5 oder 6.</li>
+    <li><b>Nach dem Schlagen nochmal würfeln</b>, Sperren auch im klassischen Spiel, sichere Startfelder, Überspringen im Haus.</li>
+    <li><b>Kurzes oder langes Brett</b>, zwei bis vier Figuren je Person, Einzelplätze oder Ziel in der Mitte.</li>
+    <li><b>Um die Plätze:</b> Nach dem ersten Sieg spielen die anderen weiter, bis die Reihenfolge feststeht.</li>
+  </ul>
+  <h3>Bedienung</h3>
+  <p>„Würfeln“ antippen, dann eine der leuchtenden Figuren antippen. Der farbige Ring zeigt, wohin sie zieht; eine rote Scheibe über einer fremden Figur bedeutet, dass sie geschlagen wird. Gibt es nur einen möglichen Zug, zieht das Spiel von selbst. Die Kamera-Taste wechselt zwischen schräger Ansicht, Draufsicht und einer Ansicht, die sich zur Person am Zug dreht.</p>
+</template>
+
+<template id="tplInstall">
+  <h2>Aufs iPad legen</h2>
+  <ol>
+    <li>Diese Seite auf dem iPad in <b>Safari</b> öffnen.</li>
+    <li>Auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben).</li>
+    <li><b>„Zum Home-Bildschirm“</b> wählen und bestätigen.</li>
+  </ol>
+  <p>Danach liegt Würfelzoff als eigenes Symbol auf dem Home-Bildschirm und startet im Vollbild. Ein Apple-Entwicklerkonto ist dafür nicht nötig.</p>
+  <p>Wurde die Seite über eine sichere Adresse (https) geladen, läuft das Spiel danach auch ohne Internet. Der Spielstand wird auf dem Gerät gespeichert.</p>
+  <p class="mut" id="installState"></p>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
