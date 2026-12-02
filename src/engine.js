@@ -13,6 +13,7 @@ export const PRESETS = {
     exitRolls: [6],
     exitOffset: 0,
     startPieces: 0,
+    doubleStart: false,    // stehen alle zu Hause, kommen mit dem Startwurf zwei Figuren heraus
     maxPerSquare: 1,
     barriers: false,
     mixedBarrier: false,
@@ -40,6 +41,7 @@ export const PRESETS = {
     exitRolls: [5],
     exitOffset: 4,
     startPieces: 0,
+    doubleStart: false,
     maxPerSquare: 2,
     barriers: true,
     mixedBarrier: false,
@@ -66,6 +68,7 @@ export function makeRules(preset = 'classic', overrides = {}) {
   r.exitRolls = [...r.exitRolls];
   r.exitOffset = Math.max(0, Math.min(r.exitOffset, r.armLen - 1));
   r.pieces = Math.max(2, Math.min(4, r.pieces));
+  r.doubleStart = !!r.doubleStart;
   if (r.barriers && r.maxPerSquare < 2) r.maxPerSquare = 2;
   if (!r.barriers) { r.mustBreakBarrier = false; r.mixedBarrier = false; }
   if (r.maxPerSquare < 2) r.exitCaptures = false;
@@ -202,7 +205,20 @@ export class Game {
           ok = true;
           capture = opp.reduce((a, b) => (s.pieces[a.p][a.i].stamp > s.pieces[b.p][b.i].stamp ? a : b));
         }
-        if (ok) { moves.push({ i, from: -1, to: 0, kind: 'exit', capture }); seenFrom.add(-1); }
+        if (ok) {
+          const mv = { i, from: -1, to: 0, kind: 'exit', capture };
+          // Doppelstart: stehen alle Figuren zu Hause, kommt eine zweite gleich mit heraus.
+          // Sie zieht nach der ersten ein; steht dann noch eine fremde Figur dort, braucht es die Regel
+          // "Rauskommen schlaegt auf vollem Startfeld", sonst bleibt es bei einer Figur.
+          if (r.doubleStart && this.baseCount(p) === s.pieces[p].length) {
+            let j = -1;
+            for (let q = i + 1; q < s.pieces[p].length; q++) if (s.pieces[p][q].pos === -1) { j = q; break; }
+            const rest = opp.filter((o) => o !== capture);
+            if (j >= 0 && rest.length === 0) mv.twin = j;
+            else if (j >= 0 && rest.length === 1 && r.exitCaptures) { mv.twin = j; mv.capture2 = rest[0]; }
+          }
+          moves.push(mv); seenFrom.add(-1);
+        }
         continue;
       }
       if (r.hasGoal && pos === this.G) continue;
@@ -254,12 +270,20 @@ export class Game {
         if (br.length) moves = br;
       }
     }
-    const caps = moves.filter((m) => m.capture);
+    const caps = moves.filter((m) => m.capture || m.capture2);
     if (caps.length && caps.length < moves.length) {
       if (r.captureRule === 'must') moves = caps;
       else if (r.captureRule === 'huff') s.huff = caps.map((m) => m.i);
     }
     return moves;
+  }
+
+  // Steht auf dem Feld dieser Figur gerade eine Sperre?
+  _barrierAtPos(p, pos) {
+    const r = this.s.rules;
+    if (!r.barriers || pos < 0 || (r.hasGoal && pos === this.G)) return false;
+    if (pos < this.P) return this.isBarrierAt(this.globalIdx(p, pos));
+    return r.hasGoal && this.ownAt(p, pos).length >= 2;
   }
 
   _ownBarrierAt(p, pos) {
@@ -321,16 +345,33 @@ export class Game {
     const path = [];
     if (m.from === -1) path.push(0);
     else for (let q = m.from + 1; q <= m.to; q++) path.push(q);
+    const brokeBarrier = this._barrierAtPos(p, m.from);
+    const hadBarrier = this._barrierAtPos(p, m.to);
     pc.pos = m.to; pc.stamp = s.stamp++;
     s.lastMoved = m.i;
     ev.push({ t: 'move', p, i: m.i, from: m.from, to: m.to, path, kind: m.kind, bonus: s.isBonus });
-    if (m.capture) {
-      const v = s.pieces[m.capture.p][m.capture.i];
+    if (brokeBarrier && !this._barrierAtPos(p, m.from)) ev.push({ t: 'barrierOff', p, i: m.i, pos: m.from });
+    const doCapture = (c, by) => {
+      const v = s.pieces[c.p][c.i];
       v.pos = -1; v.stamp = 0;
-      s.stats[p].captures++; s.stats[m.capture.p].lost++;
+      s.stats[p].captures++; s.stats[c.p].lost++;
       s.captured = true;
-      ev.push({ t: 'capture', p, i: m.i, vp: m.capture.p, vi: m.capture.i });
+      ev.push({ t: 'capture', p, i: by, vp: c.p, vi: c.i });
       if (r.captureBonus > 0) { s.bonus.push(r.captureBonus); ev.push({ t: 'bonus', p, value: r.captureBonus, why: 'capture' }); }
+    };
+    if (m.capture) doCapture(m.capture, m.i);
+    if (m.twin != null) {
+      const tw = s.pieces[p][m.twin];
+      tw.pos = 0; tw.stamp = s.stamp++;
+      s.lastMoved = m.twin;
+      ev.push({ t: 'double', p, i: m.twin });
+      ev.push({ t: 'move', p, i: m.twin, from: -1, to: 0, path: [0], kind: 'exit', bonus: false, twin: true });
+      if (m.capture2) doCapture(m.capture2, m.twin);
+    }
+    if (!hadBarrier && this._barrierAtPos(p, m.to)) ev.push({ t: 'barrierOn', p, i: m.twin ?? m.i, pos: m.to });
+    if (!r.hasGoal && m.kind === 'home' && m.to === this.maxPos) ev.push({ t: 'top', p, i: m.i });
+    if (m.capture || m.capture2) {
+      // geschlagen: kein Pusten
     } else if (s.huff.length) {
       // Pusten: Schlagen verpasst, eine der Figuren, die haette schlagen koennen, muss zurueck
       const hi = s.huff[0];

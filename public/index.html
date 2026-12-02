@@ -62,12 +62,11 @@
   <button class="icon-btn hud-cam" id="btnCam" aria-label="Ansicht wechseln">🎥</button>
   <div class="chips" id="chips"></div>
   <div class="toasts" id="toasts"></div>
-  <div class="controls">
-    <div class="status" id="status"></div>
-    <div class="roll-row">
-      <div class="dock" id="dock"></div>
-      <button class="roll" id="rollBtn"><span class="roll-main">Würfeln</span><span class="roll-sub" id="rollSub"></span></button>
-    </div>
+  <div class="turn away" id="turn">
+    <button class="roll" id="rollBtn" aria-label="Würfeln">
+      <span class="slot" id="dock"><span class="slot-icon" aria-hidden="true">🎲</span></span>
+      <span class="tag"><span class="roll-main">Würfeln</span><span class="roll-sub" id="rollSub"></span></span>
+    </button>
   </div>
 </section>
 
@@ -108,10 +107,11 @@
     <li><b>Rauskommen</b> mit 6, mit 5, mit 1 oder 6, mit 5 oder 6.</li>
     <li><b>Nach dem Schlagen nochmal würfeln</b>, Sperren auch im klassischen Spiel, sichere Startfelder, Überspringen im Haus.</li>
     <li><b>Kurzes oder langes Brett</b>, zwei bis vier Figuren je Person, Einzelplätze oder Ziel in der Mitte.</li>
+    <li><b>Doppelstart:</b> Stehen alle eigenen Figuren zu Hause und fällt der Wurf zum Rauskommen, kommen sofort zwei Figuren heraus, beide auf das Startfeld. Das gilt jedes Mal, wenn wieder alle zu Hause stehen. Im klassischen Spiel kann auf diesem Feld niemand landen, solange dort zwei Figuren stehen; mit Sperren-Regel bilden sie eine Sperre.</li>
     <li><b>Um die Plätze:</b> Nach dem ersten Sieg spielen die anderen weiter, bis die Reihenfolge feststeht.</li>
   </ul>
   <h3>Bedienung</h3>
-  <p>„Würfeln“ antippen, dann eine der leuchtenden Figuren antippen. Der farbige Ring zeigt, wohin sie zieht; eine rote Scheibe über einer fremden Figur bedeutet, dass sie geschlagen wird. Gibt es nur einen möglichen Zug, zieht das Spiel von selbst. Die Kamera-Taste wechselt zwischen schräger Ansicht, Draufsicht und einer Ansicht, die sich zur Person am Zug dreht.</p>
+  <p>Der Würfelknopf erscheint am Haus der Person, die dran ist, und ist zu ihrer Tischseite gedreht; ihr Haus leuchtet in ihrer Farbe. Den Knopf antippen, dann eine der leuchtenden Figuren antippen. Der farbige Ring zeigt, wohin sie zieht; eine rote Scheibe über einer fremden Figur bedeutet, dass sie geschlagen wird. Gibt es nur einen möglichen Zug, zieht das Spiel von selbst. Die Kamera-Taste wechselt zwischen schräger Ansicht, Draufsicht und einer Ansicht, die sich zur Person am Zug dreht.</p>
 </template>
 
 <template id="tplInstall">

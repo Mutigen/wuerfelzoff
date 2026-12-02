@@ -46,17 +46,19 @@ Stand der Prüfung: Das Xcode-Projekt ist angelegt und enthält den aktuellen Sp
 
 - 2 bis 6 Personen an einem Gerät, jede Person wahlweise Mensch oder Computer
 - Name, Avatar (40 zur Auswahl) und Farbe (8 zur Auswahl) je Person; der Avatar sitzt auf jeder Figur
-- 3D-Brett mit vier, fünf oder sechs Armen, je nach Zahl der Personen
+- 3D-Brett, dessen Form der Personenzahl folgt: bis 4 Personen ein Quadrat, bei 5 ein Fünfeck, bei 6 ein Sechseck. Die Häuser liegen in den Ecken.
+- Zielgassen als Treppen in der Spielerfarbe mit goldener Kante (freie Arme grau), in der Mitte ein Turm in der Form des Bretts mit einem Tor je Arm
+- Der Würfelknopf erscheint am Haus der Person, die dran ist, und ist zu ihrer Tischseite gedreht. Ihr Haus leuchtet und pulsiert in ihrer Farbe.
 - 3D-Würfel, der über das Brett springt; bei einer Sechs mit Funken und Freudensprung
 - Drei Ansichten: schräg, Draufsicht, mitdrehend zur Person am Zug
 - Hoch- und Querformat, Tablet und Handy
 - Spielstand wird laufend gespeichert, „Weiterspielen“ auf der Startseite
-- Töne, im Gerät erzeugt; abschaltbar
+- Klänge zu jedem Schritt (Holz auf der Laufbahn, Klangstab auf der Treppe) und zu jedem Ereignis: Rauskommen, Schlagen, Heimflug, Sperre entsteht und bricht, dreimal 6, Pusten, Bonusfelder, oberste Stufe oder Turm, fertig, Sieg. Zu jedem Ereignis gehört eine eigene Animation. Alles wird im Gerät erzeugt; der Ton-Schalter im Pause-Menü schaltet alles ab.
 - Rangliste mit Zahl der Würfe, Sechsen und geschlagenen Figuren
 
 ## Regeln
 
-Drei Einstellungen: **Klassisch** (deutsche Art), **Spanisch** (Parchís-Art) und **Eigene**. Unter „Alle Regeln einzeln einstellen“ lassen sich 22 Regeln umschalten und beide Arten mischen. Die vollständige Erklärung steht im Spiel unter „Spielregeln“; im Pause-Menü zeigt „Regeln dieser Partie“, was gerade gilt.
+Drei Einstellungen: **Klassisch** (deutsche Art), **Spanisch** (Parchís-Art) und **Eigene**. Unter „Alle Regeln einzeln einstellen“ lassen sich 23 Regeln umschalten und beide Arten mischen. Die vollständige Erklärung steht im Spiel unter „Spielregeln“; im Pause-Menü zeigt „Regeln dieser Partie“, was gerade gilt.
 
 | Regel | Klassisch | Spanisch |
 |---|---|---|
@@ -71,13 +73,13 @@ Drei Einstellungen: **Klassisch** (deutsche Art), **Spanisch** (Parchís-Art) un
 | Schlagen | freiwillig | freiwillig, bringt 20 Felder |
 | Ziel | 4 Einzelplätze, genauer Wurf | Gasse mit 7 Feldern und Ziel in der Mitte, genauer Wurf, bringt 10 Felder |
 
-Zuschaltbar in beiden Arten: Schlagzwang, Pusten, Rauskommen mit 1 oder 6 bzw. 5 oder 6, nochmal würfeln nach dem Schlagen, eine Figur steht schon draußen, 2 bis 4 Figuren, Überspringen in der Zielgasse, Weiterspielen um die Plätze.
+Zuschaltbar in beiden Arten: Doppelstart (stehen alle Figuren einer Person zu Hause und fällt der Wurf zum Rauskommen, kommen zwei Figuren zugleich aufs Startfeld), Schlagzwang, Pusten, Rauskommen mit 1 oder 6 bzw. 5 oder 6, nochmal würfeln nach dem Schlagen, eine Figur steht schon draußen, 2 bis 4 Figuren, Überspringen in der Zielgasse, Weiterspielen um die Plätze.
 
 ## Prüfungen
 
-- `npm test`: 600 simulierte Partien über zehn Regelmischungen und 2 bis 6 Personen, dazu gezielte Regelfälle (Sperre, dreimal 6, Bonus 20, drei Versuche, Startfeld). Bei jedem Schritt wird geprüft, dass kein Feld überfüllt ist und Speichern und Laden denselben Stand ergeben.
-- `node test/flow.mjs` (bei laufendem `node server.mjs`): Bedienung im Browser mit Fingertipps, dazu drei komplette Partien bis zur Rangliste.
-- `test/shots.sh`: Aufnahmen in sechs Bildschirmgrößen nach `test/shots/`.
+- `npm test`: 900 simulierte Partien über fünfzehn Regelmischungen und 2 bis 6 Personen, dazu gezielte Regelfälle (Sperre, dreimal 6, Bonus 20, drei Versuche, Startfeld, Doppelstart in allen Lagen) und die Brettgeometrie für Quadrat, Fünfeck und Sechseck. Bei jedem Schritt wird geprüft, dass kein Feld überfüllt ist und Speichern und Laden denselben Stand ergeben.
+- `node test/flow.mjs` (bei laufendem `node server.mjs`): Bedienung im Browser mit Fingertipps für 6 Personen, Lage und Drehung des Würfelknopfs, Leuchten des Hauses, Ton an und aus, Doppelstart mit Speichern und Laden, dazu fünf komplette Partien bis zur Rangliste.
+- `node test/shots.mjs` (bei laufendem `node server.mjs`): Aufnahmen in iPad-Größe quer und hochkant für 3, 4, 5 und 6 Personen und mit dem Würfelknopf an verschiedenen Tischseiten, nach `test/shots/`.
 
 Geprüft wurde in Chrome ohne Grafikkarte. Auf einem echten iPad wurde noch nicht gespielt.
 
@@ -86,10 +88,10 @@ Geprüft wurde in Chrome ohne Grafikkarte. Auf einem echten iPad wurde noch nich
 | Pfad | Inhalt |
 |---|---|
 | `src/engine.js` | Regelwerk und Computergegner, ohne Bildschirm lauffähig |
-| `src/board.js` | Brettgeometrie für 4 bis 6 Arme |
+| `src/board.js` | Brettgeometrie (Quadrat, Fünfeck, Sechseck; Häuser in den Ecken, Treppen, Turm) |
 | `src/scene.js` | 3D-Darstellung mit three.js |
 | `src/main.js` | Menüs, Zugablauf, Speichern |
-| `src/audio.js` | Töne |
+| `src/audio.js` | Klänge (Web Audio, im Gerät erzeugt) |
 | `public/` | Seite, Gestaltung, Symbole |
 | `dist/` | fertiges Spiel (entsteht durch `node build.mjs`) |
 | `ios/` | Xcode-Projekt für Weg C |
