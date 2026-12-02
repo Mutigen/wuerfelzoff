@@ -1,0 +1,17 @@
+{
+  "name": "Würfelzoff",
+  "short_name": "Würfelzoff",
+  "description": "Würfel-Laufspiel für 2 bis 6 Personen an einem Gerät",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141230",
+  "theme_color": "#141230",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

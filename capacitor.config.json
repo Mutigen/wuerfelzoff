@@ -1,0 +1,11 @@
+{
+  "appId": "de.privat.wuerfelzoff",
+  "appName": "Würfelzoff",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#141230",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  }
+}
